@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Inscripciones', ~{::section})}">
+
+<section>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">Inscripciones</h1>
+                <a href="/inscripciones/nueva" class="btn btn-dark">Nueva inscripción</a>
+            </div>
+
+            <!-- FILTROS -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label for="filtroActividad" class="form-label">Filtrar por actividad</label>
+                    <select id="filtroActividad" class="form-select">
+                        <option value="">Todas las actividades</option>
+                        <option th:each="inscripcion : ${inscripciones}"
+                                th:value="${inscripcion.actividad.nombre}"
+                                th:text="${inscripcion.actividad.nombre}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-5">
+                    <label for="busquedaSocio" class="form-label">Buscar socio</label>
+                    <input type="text"
+                           id="busquedaSocio"
+                           class="form-control"
+                           placeholder="Buscar ">
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="mostrarCancelados">
+                        <label class="form-check-label" for="mostrarCancelados">
+                            Mostrar cancelados
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle" id="tablaInscripciones">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Socio</th>
+                            <th>DNI</th>
+                            <th>Actividad</th>
+                            <th>Fecha inscripción</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="inscripcion : ${inscripciones}"
+                            th:attr="data-actividad=${inscripcion.actividad.nombre},
+                                     data-socio=|${inscripcion.socio.nombre} ${inscripcion.socio.apellidos} ${inscripcion.socio.dni}|,
+                                     data-estado=${inscripcion.estado}">
+                            <td th:text="${inscripcion.id}"></td>
+                            <td th:text="|${inscripcion.socio.nombre} ${inscripcion.socio.apellidos}|"></td>
+                            <td th:text="${inscripcion.socio.dni}"></td>
+                            <td th:text="${inscripcion.actividad.nombre}"></td>
+                            <td th:text="${inscripcion.fechaInscripcion}"></td>
+                            <td>
+                                <span th:if="${inscripcion.estado.name() == 'ACTIVA'}"
+                                      class="badge text-bg-success">ACTIVA</span>
+
+                                <span th:if="${inscripcion.estado.name() == 'ESPERA'}"
+                                      class="badge text-bg-warning">ESPERA</span>
+
+                                <span th:if="${inscripcion.estado.name() == 'CANCELADA'}"
+                                      class="badge text-bg-secondary">CANCELADA</span>
+                            </td>
+                            <td>
+                                <a th:if="${inscripcion.estado.name() == 'ACTIVA' or inscripcion.estado.name() == 'ESPERA'}" th:href="@{/inscripciones/eliminar/{id}(id=${inscripcion.id})}"
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('¿Seguro que quieres cancelar esta inscripción?')">
+                                    Cancelar
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="mensajeSinResultados" class="text-muted mt-3 d-none">
+                No hay inscripciones que coincidan con los filtros.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const filtroActividad = document.getElementById("filtroActividad");
+            const busquedaSocio = document.getElementById("busquedaSocio");
+            const mostrarCancelados = document.getElementById("mostrarCancelados");
+            const filas = document.querySelectorAll("#tablaInscripciones tbody tr");
+            const mensajeSinResultados = document.getElementById("mensajeSinResultados");
+
+           
+            const opciones = Array.from(filtroActividad.options);
+            const vistas = new Set();
+            opciones.forEach((opt, index) => {
+                if (index === 0) return;
+                const valor = opt.value.trim();
+                if (vistas.has(valor)) {
+                    opt.remove();
+                } else {
+                    vistas.add(valor);
+                }
+            });
+
+            function aplicarFiltros() {
+                const actividadSeleccionada = filtroActividad.value.toLowerCase().trim();
+                const textoBusqueda = busquedaSocio.value.toLowerCase().trim();
+                const incluirCancelados = mostrarCancelados.checked;
+
+                let visibles = 0;
+
+                filas.forEach(fila => {
+                    const actividad = (fila.dataset.actividad || "").toLowerCase();
+                    const socio = (fila.dataset.socio || "").toLowerCase();
+                    const estado = (fila.dataset.estado || "").toUpperCase();
+
+                    const coincideActividad = !actividadSeleccionada || actividad === actividadSeleccionada;
+                    const coincideBusqueda = !textoBusqueda || socio.includes(textoBusqueda);
+                    const coincideCancelados = incluirCancelados || estado !== "CANCELADA";
+
+                    const mostrar = coincideActividad && coincideBusqueda && coincideCancelados;
+
+                    fila.style.display = mostrar ? "" : "none";
+
+                    if (mostrar) visibles++;
+                });
+
+                mensajeSinResultados.classList.toggle("d-none", visibles > 0);
+            }
+
+            filtroActividad.addEventListener("change", aplicarFiltros);
+            busquedaSocio.addEventListener("input", aplicarFiltros);
+            mostrarCancelados.addEventListener("change", aplicarFiltros);
+
+            aplicarFiltros();
+        });
+    </script>
+</section>
+</html>

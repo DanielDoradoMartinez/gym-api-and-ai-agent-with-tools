@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Monitores', ~{::section})}">
+
+<section>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="d-flex justify-content-between mb-3">
+                <h1 class="h3">Monitores</h1>
+                <a href="/monitores/nuevo" class="btn btn-dark">Nuevo monitor</a>
+            </div>
+
+            <table class="table table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>DNI</th>
+                        <th>Teléfono</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="monitor : ${monitores}">
+                        <td th:text="${monitor.id}"></td>
+                        <td th:text="${monitor.nombre}"></td>
+                        <td th:text="${monitor.dni}"></td>
+                        <td th:text="${monitor.telefono}"></td>
+                        <td>
+                            <a th:href="@{/monitores/editar/{id}(id=${monitor.id})}"
+                               class="btn btn-sm btn-outline-primary">Editar</a>
+                            <a th:href="@{/monitores/eliminar/{id}(id=${monitor.id})}"
+                               class="btn btn-sm btn-outline-danger"
+                               onclick="return confirm('¿Seguro que quieres eliminar este monitor?')">
+                                Eliminar
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</html>

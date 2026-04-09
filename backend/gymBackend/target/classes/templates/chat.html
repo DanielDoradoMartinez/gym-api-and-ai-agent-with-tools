@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Chat', ~{::section})}">
+
+<section>
+    <div class="card shadow-sm mx-auto" style="max-width: 900px;">
+        <div class="card-body">
+            <h1 class="h3 mb-3">Chat</h1>
+
+            <div id="chat-box" class="border rounded p-3 mb-3 bg-light" style="height: 420px; overflow-y: auto;"></div>
+
+            <div class="d-flex gap-2">
+                <input type="text" id="message" class="form-control" placeholder="Escribe tu mensaje...">
+                <button id="send-btn" class="btn btn-dark" type="button" onclick="enviarMensaje()">Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function enviarMensaje() {
+            const input = document.getElementById("message");
+            const boton = document.getElementById("send-btn");
+            const texto = input.value.trim();
+
+            if (!texto) return;
+
+            agregarMensaje("usuario", texto);
+            input.value = "";
+            boton.disabled = true;
+
+            try {
+                const response = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ message: texto })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    agregarMensaje("bot", "Error del backend: " + errorText);
+                    boton.disabled = false;
+                    return;
+                }
+
+                const data = await response.json();
+                agregarMensaje("bot", data.response ?? "Sin respuesta.");
+            } catch (error) {
+                agregarMensaje("bot", "Ha ocurrido un error de conexión.");
+            } finally {
+                boton.disabled = false;
+            }
+        }
+
+        function agregarMensaje(tipo, texto) {
+            const chatBox = document.getElementById("chat-box");
+            const div = document.createElement("div");
+
+            div.classList.add("p-2", "mb-2", "rounded");
+
+            if (tipo === "usuario") {
+                div.classList.add("bg-primary", "text-white", "ms-auto");
+                div.style.maxWidth = "75%";
+            } else {
+                div.classList.add("bg-white", "border");
+                div.style.maxWidth = "75%";
+            }
+
+            div.textContent = texto;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            document.getElementById("message").addEventListener("keydown", function(event) {
+                if (event.key === "Enter") {
+                    enviarMensaje();
+                }
+            });
+        });
+    </script>
+</section>
+</html>

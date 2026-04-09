@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Inicio', ~{::section})}">
+
+<section>
+    <div class="p-4 mb-4 bg-white rounded shadow-sm">
+        <h1 class="mb-2">GymManager</h1>
+        <p class="text-muted mb-0">
+            Bienvenida/o, <strong th:text="${usuario}"></strong>
+        </p>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Monitores</h5>
+                    <p class="card-text">Gestiona los monitores del gimnasio.</p>
+                    <a href="/monitores" class="btn btn-dark">Ir a monitores</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Socios</h5>
+                    <p class="card-text">Consulta y administra los socios.</p>
+                    <a href="/socios" class="btn btn-dark">Ir a socios</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Actividades</h5>
+                    <p class="card-text">Administra actividades y monitores asignados.</p>
+                    <a href="/actividades" class="btn btn-dark">Ir a actividades</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Inscripciones</h5>
+                    <p class="card-text">Gestiona las inscripciones de los socios.</p>
+                    <a href="/inscripciones" class="btn btn-dark">Ir a inscripciones</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+</html>

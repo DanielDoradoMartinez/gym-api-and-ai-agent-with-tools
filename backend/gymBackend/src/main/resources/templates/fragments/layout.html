@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(titulo, contenido)">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${titulo}">GymManager</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/chat.css}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">GymManager</a>
+
+        <ul class="navbar-nav me-auto">
+            <li class="nav-item"><a class="nav-link" href="/monitores">Monitores</a></li>
+            <li class="nav-item"><a class="nav-link" href="/socios">Socios</a></li>
+            <li class="nav-item"><a class="nav-link" href="/actividades">Actividades</a></li>
+            <li class="nav-item"><a class="nav-link" href="/inscripciones">Inscripciones</a></li>
+        </ul>
+
+        <form id="logout-form" th:action="@{/logout}" method="post">
+            <button class="btn btn-outline-light btn-sm" type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+</nav>
+
+<div class="container py-4" th:replace="${contenido}">
+</div>
+
+<div id="chat-button" onclick="mostrarOcultarChat()">
+    💬
+</div>
+
+<div id="chat-widget">
+    <div id="chat-header">
+        <span>Asistente Gym</span>
+        <span onclick="mostrarOcultarChat()">✕</span>
+    </div>
+
+    <div id="chat-messages"></div>
+
+    <div id="chat-input">
+        <input type="text" id="chat-text" placeholder="Escribe tu mensaje...">
+        <button id="chat-send-btn" type="button" onclick="enviarChat()">➤</button>
+    </div>
+</div>
+
+<script>
+    const CLAVE_ALMACENAMIENTO_CHAT = "gymmanager_chat_history";
+
+    function mostrarOcultarChat() {
+        const ventanaChat = document.getElementById("chat-widget");
+        ventanaChat.style.display =
+            ventanaChat.style.display === "flex" ? "none" : "flex";
+    }
+
+    function obtenerHistorialChat() {
+        const historialGuardado = localStorage.getItem(CLAVE_ALMACENAMIENTO_CHAT);
+        return historialGuardado ? JSON.parse(historialGuardado) : [];
+    }
+
+    function guardarHistorialChat(historial) {
+        localStorage.setItem(CLAVE_ALMACENAMIENTO_CHAT, JSON.stringify(historial));
+    }
+
+    function agregarMensaje(texto, tipo, guardar = true) {
+        const cajaMensajes = document.getElementById("chat-messages");
+        const contenedorMensaje = document.createElement("div");
+
+        if (tipo === "user") {
+            contenedorMensaje.className = "chat-user";
+            contenedorMensaje.innerHTML = `<span class="chat-bubble-user">${escaparHtml(texto)}</span>`;
+        } else {
+            contenedorMensaje.className = "chat-bot";
+            contenedorMensaje.innerHTML = `<span class="chat-bubble-bot">${escaparHtml(texto)}</span>`;
+        }
+
+        cajaMensajes.appendChild(contenedorMensaje);
+        cajaMensajes.scrollTop = cajaMensajes.scrollHeight;
+
+        if (guardar) {
+            const historial = obtenerHistorialChat();
+            historial.push({ type: tipo, text: texto });
+            guardarHistorialChat(historial);
+        }
+    }
+
+    function mostrarHistorialChat() {
+        const cajaMensajes = document.getElementById("chat-messages");
+        cajaMensajes.innerHTML = "";
+
+        const historial = obtenerHistorialChat();
+        historial.forEach(mensaje => agregarMensaje(mensaje.text, mensaje.type, false));
+    }
+
+    function borrarHistorialChat() {
+        localStorage.removeItem(CLAVE_ALMACENAMIENTO_CHAT);
+        const cajaMensajes = document.getElementById("chat-messages");
+        if (cajaMensajes) {
+            cajaMensajes.innerHTML = "";
+        }
+    }
+
+    function escaparHtml(texto) {
+        const divTemporal = document.createElement("div");
+        divTemporal.textContent = texto;
+        return divTemporal.innerHTML;
+    }
+
+    async function enviarChat() {
+        const entradaTexto = document.getElementById("chat-text");
+        const botonEnviar = document.getElementById("chat-send-btn");
+        const texto = entradaTexto.value.trim();
+
+        if (!texto) return;
+
+        agregarMensaje(texto, "user");
+        entradaTexto.value = "";
+        botonEnviar.disabled = true;
+
+        const idEscribiendo = mostrarMensajeEscribiendo();
+
+        try {
+            const respuesta = await fetch("/api/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ message: texto })
+            });
+
+            quitarMensajeEscribiendo(idEscribiendo);
+
+            if (!respuesta.ok) {
+                agregarMensaje("Error al contactar con el servidor", "bot");
+                return;
+            }
+
+            const datos = await respuesta.json();
+            agregarMensaje(datos.response ?? "Sin respuesta", "bot");
+
+        } catch (error) {
+            quitarMensajeEscribiendo(idEscribiendo);
+            agregarMensaje("Error conectando con el servidor", "bot");
+        } finally {
+            botonEnviar.disabled = false;
+            entradaTexto.focus();
+        }
+    }
+
+    function mostrarMensajeEscribiendo() {
+        const cajaMensajes = document.getElementById("chat-messages");
+        const contenedorMensaje = document.createElement("div");
+        contenedorMensaje.className = "chat-bot";
+        contenedorMensaje.id = "typing-message-" + Date.now();
+        contenedorMensaje.innerHTML = `<span class="chat-bubble-bot">Escribiendo...</span>`;
+        cajaMensajes.appendChild(contenedorMensaje);
+        cajaMensajes.scrollTop = cajaMensajes.scrollHeight;
+        return contenedorMensaje.id;
+    }
+
+    function quitarMensajeEscribiendo(id) {
+        const mensajeTemporal = document.getElementById(id);
+        if (mensajeTemporal) {
+            mensajeTemporal.remove();
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const entradaTexto = document.getElementById("chat-text");
+        const formularioCerrarSesion = document.getElementById("logout-form");
+
+        mostrarHistorialChat();
+
+        entradaTexto.addEventListener("keydown", function (evento) {
+            if (evento.key === "Enter") {
+                enviarChat();
+            }
+        });
+
+        if (formularioCerrarSesion) {
+            formularioCerrarSesion.addEventListener("submit", function () {
+                borrarHistorialChat();
+            });
+        }
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

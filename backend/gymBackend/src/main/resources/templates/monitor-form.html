@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Formulario de monitor', ~{::section})}">
+
+<section>
+    <div class="card shadow-sm mx-auto" style="max-width: 720px;">
+        <div class="card-body">
+            <h1 class="h3 mb-4">Formulario de monitor</h1>
+
+            <div th:if="${errorGeneral}" class="alert alert-danger" th:text="${errorGeneral}"></div>
+
+            <form th:action="@{/monitores}" th:object="${monitor}" method="post">
+                <input type="hidden" th:field="*{id}">
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" th:field="*{nombre}" class="form-control">
+                    <div th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}" class="text-danger small mt-1"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">DNI</label>
+                    <input type="text" th:field="*{dni}" class="form-control">
+                    <div th:if="${#fields.hasErrors('dni')}" th:errors="*{dni}" class="text-danger small mt-1"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Teléfono</label>
+                    <input type="text" th:field="*{telefono}" class="form-control">
+                    <div th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}" class="text-danger small mt-1"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Correo</label>
+                    <input type="email" th:field="*{correo}" class="form-control">
+                    <div th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}" class="text-danger small mt-1"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Fecha de entrada</label>
+                    <input type="date" th:field="*{fechaEntrada}" class="form-control">
+                    <div th:if="${#fields.hasErrors('fechaEntrada')}" th:errors="*{fechaEntrada}" class="text-danger small mt-1"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Nick</label>
+                    <input type="text" th:field="*{nick}" class="form-control">
+                    <div th:if="${#fields.hasErrors('nick')}" th:errors="*{nick}" class="text-danger small mt-1"></div>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input type="checkbox" th:field="*{activo}" class="form-check-input">
+                    <label class="form-check-label">Activo</label>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-dark">Guardar</button>
+                    <a href="/monitores" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</html>

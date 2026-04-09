@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Formulario de actividad', ~{::section})}">
+
+<section>
+    <div class="card shadow-sm mx-auto" style="max-width: 720px;">
+        <div class="card-body">
+            <h1 class="h3 mb-4">Formulario de actividad</h1>
+
+            <form th:action="@{/actividades}" method="post">
+                <input type="hidden" name="id" th:value="${actividad.id}">
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" name="nombre" th:value="${actividad.nombre}" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <input type="text" name="descripcion" th:value="${actividad.descripcion}" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Precio mensual</label>
+                    <input type="number" step="0.01" name="precioBaseMes" th:value="${actividad.precioBaseMes}" class="form-control">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Monitor responsable</label>
+                    <select name="monitor" class="form-select">
+                        <option value="">-- Sin monitor --</option>
+                        <option th:each="m : ${monitores}"
+                                th:value="${m.id}"
+                                th:text="${m.nombre}"
+                                th:selected="${actividad.monitor != null and actividad.monitor.id == m.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-dark">Guardar</button>
+                    <a href="/actividades" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Formulario de socio', ~{::section})}">
+
+<section>
+    <div class="card shadow-sm mx-auto" style="max-width: 720px;">
+        <div class="card-body">
+            <h1 class="h3 mb-4">Formulario de socio</h1>
+
+            <form th:action="@{/socios}" th:object="${socio}" method="post">
+                <input type="hidden" th:field="*{id}">
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" th:field="*{nombre}" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Apellidos</label>
+                    <input type="text" th:field="*{apellidos}" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">DNI</label>
+                    <input type="text" th:field="*{dni}" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Fecha de nacimiento</label>
+                    <input type="date"name="fechaNacimiento" th:value="${socio.fechaNacimiento != null ? #temporals.format(socio.fechaNacimiento, 'yyyy-MM-dd') : ''}" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Teléfono</label>
+                    <input type="text" th:field="*{telefono}" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Correo</label>
+                    <input type="email" th:field="*{correo}" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Fecha de entrada</label>
+                    <input type="date" name="fechaEntrada"th:value="${socio.fechaEntrada != null ? #temporals.format(socio.fechaEntrada, 'yyyy-MM-dd') : ''}" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Categoría</label>
+                    <select name="categoriaId" class="form-select">
+                        <option value="">-- Selecciona una categoría --</option>
+                        <option th:each="cat : ${categorias}"
+                                th:value="${cat.id}"
+                                th:text="|${cat.nombre} - ${cat.cuotaMensual} €|"
+                                th:selected="${socio.categoria != null and socio.categoria.id == cat.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input type="checkbox" th:field="*{activo}" class="form-check-input">
+                    <label class="form-check-label">Activo</label>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-dark">Guardar</button>
+                    <a href="/socios" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</html>
